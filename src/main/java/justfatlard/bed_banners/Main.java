@@ -10,9 +10,12 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main implements ModInitializer {
 	public static final String MOD_ID = "bed-banners-justfatlard";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
@@ -50,7 +53,7 @@ public class Main implements ModInitializer {
 			if (entity instanceof Display.ItemDisplay blanket) BedBlanket.showTo(player, blanket);
 		});
 
-		System.out.println("[" + MOD_ID + "] Loaded");
+		LOGGER.info("Loaded");
 	}
 
 	/**
