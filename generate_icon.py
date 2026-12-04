@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Bed Banners' mod menu icon: a bed seen from above, wearing a pattern.
+"""Generate Bed Banners' mod menu icon: a lime bed wearing a creeper face.
 
-The pillow end and the foot end of the vanilla red bed, stacked into one block so
-the whole bed fits the sprite, and a banner's rhombus laid over the blanket in
-white. The pattern is the mod; the bed is just where it landed. Source pixels
-are read straight out of the vanilla Minecraft jar and scaled nearest
-neighbour, never smoothed.
+A vanilla bed seen from above and in front of its foot: the mattress top (head
+block over foot block, foreshortened), then the foot end with its two front
+legs, all from the vanilla bed textures. Over the blanket, the vanilla creeper
+banner pattern in black dye, stretched the way the mod stretches it: its top at
+the pillow's edge, running to the foot. A dark outline round the bed so it
+holds on any ground. Source pixels are read straight out of the vanilla
+Minecraft jar and scaled nearest neighbour, never smoothed.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
 same script generated art approach as the rest of the suite. Deterministic:
@@ -20,7 +22,6 @@ import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/bed-banners-justfatlard/icon.png")
@@ -199,9 +200,6 @@ def scale(pixels, n):
     return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
 
-def blank(size=16):
-    return [[CLEAR] * size for _ in range(size)]
-
 
 def stamp(sprite, art, left, top):
     """Lay art onto the sprite at (left, top); transparent source pixels leave
@@ -222,34 +220,121 @@ def shade(px, factor):
     return tuple(min(255, int(c * factor)) for c in px[:3]) + (px[3],)
 
 
-DYE = (236, 236, 236, 255)   # white dye, so the pattern reads on any blanket
-PATTERN_LEFT, PATTERN_TOP = 3, 6
-PATTERN_SIZE = 10
 
 
-def pattern_mask():
-    """The banner's front face is a 20x40 region of the pattern sheet at (1, 1).
-    Sampled down to 10x10 so the rhombus sits on the blanket the way it sits on
-    a banner: one diamond, centred."""
-    sheet = vanilla("entity/banner/rhombus.png")
-    return [[sheet[1 + y * 4][1 + x * 2][3] > 127 for x in range(PATTERN_SIZE)]
-            for y in range(PATTERN_SIZE)]
+# Dye colours, as vanilla's DyeColor texture diffuse colours.
+DYES = {
+    "black": (0x1D, 0x1D, 0x21),
+}
+
+# The blanket on the mattress top, per BedBlanket: the pattern's top sits at
+# the pillow's edge, six pixels into the head block, and runs to the foot.
+PILLOW = 6
+BED_LONG = 32
+
+
+def lum(px):
+    return 0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]
+
+
+def bed_top(colour):
+    """The mattress seen from straight above: head block over foot block, the
+    pillow at the top."""
+    return vanilla("block/%s_bed_head_up.png" % colour) + vanilla("block/%s_bed_foot_up.png" % colour)
+
+
+def weave(top, rows, pattern, dye):
+    """Lay a banner pattern over the blanket part of a mattress top whose rows
+    are `rows` (the source row each drawn row came from, so a foreshortened top
+    still samples the banner at the right place). The banner's front face, the
+    20x40 region at (1, 1) of the pattern sheet, is stretched over the blanket
+    the way the mod stretches it, tinted by the dye and keeping the wool's own
+    shading underneath."""
+    sheet = vanilla("entity/banner/%s.png" % pattern)
+    blanket = [top[y][x] for y in range(len(top)) for x in range(16) if rows[y] >= PILLOW]
+    mean = sum(lum(px) for px in blanket) / len(blanket)
+    span = BED_LONG - PILLOW
+    for y, src in enumerate(rows):
+        if src < PILLOW:
+            continue
+        v = 1 + int((src - PILLOW + 0.5) * 40 / span)
+        for x in range(16):
+            u = 1 + int((x + 0.5) * 20 / 16)
+            p = sheet[v][u]
+            if not p[3]:
+                continue
+            under = top[y][x]
+            k = (lum(under) / mean) * (p[0] / 255)
+            ink = [max(0, min(255, int(c * k))) for c in dye]
+            # Vanilla draws a few of a pattern's pixels at three-quarter alpha;
+            # at icon size that only greys the design, so anything over half
+            # is full ink, and the faint edges stay faint.
+            a = 1 if p[3] >= 128 else p[3] / 255
+            top[y][x] = tuple(int(round(i * a + u * (1 - a))) for i, u in zip(ink, under)) + (255,)
+    return top
+
+
+def foreshorten(top, depth):
+    """Keep `depth` evenly spaced rows of a 32-row top: the mattress seen from
+    above and in front instead of straight down."""
+    rows = [int((j + 0.5) * len(top) / depth) for j in range(depth)]
+    return [list(top[r]) for r in rows], rows
+
+
+def foot_end(colour):
+    """The mattress's foot face and the two front legs, from the foot block's
+    south texture as the bed model maps it: the side at rows 7 to 12, the legs
+    the bottom three rows of each corner."""
+    south = vanilla("block/%s_bed_foot_south.png" % colour)
+    face = [list(row) for row in south[7:13]]
+    legs = [[CLEAR] * 16 for _ in range(3)]
+    for y in range(3):
+        for x in list(range(0, 3)) + list(range(13, 16)):
+            legs[y][x] = south[13 + y][x]
+    return face + legs
+
+
+def outline(sprite, colour=(24, 18, 14, 255)):
+    """One dark pixel round the silhouette, so it holds against any ground."""
+    h, w = len(sprite), len(sprite[0])
+    out = [list(row) for row in sprite]
+    for y in range(h):
+        for x in range(w):
+            if sprite[y][x][3]:
+                continue
+            for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < h and 0 <= xx < w and sprite[yy][xx][3]:
+                    out[y][x] = colour
+                    break
+    return out
+
+
+def pad(sprite, w, h):
+    """Centre a sprite on a clear w x h canvas."""
+    canvas = blank_wh(w, h)
+    return stamp(canvas, sprite, (w - len(sprite[0])) // 2, (h - len(sprite)) // 2)
+
+
+def blank_wh(w, h):
+    return [[CLEAR] * w for _ in range(h)]
+
+
+
+BED = "lime"
+PATTERN = "creeper"
+DYE = "black"
+DEPTH = 21     # rows the 32-row mattress top keeps, seen from above the foot
+SCALE = 4      # 32 texels x 4 = 128
 
 
 def build_icon():
-    head = vanilla("block/red_bed_head_up.png")
-    foot = vanilla("block/red_bed_foot_up.png")
-    sprite = head[:8] + foot[8:]
-    mask = pattern_mask()
-    for y in range(PATTERN_SIZE):
-        for x in range(PATTERN_SIZE):
-            if mask[y][x]:
-                under = sprite[PATTERN_TOP + y][PATTERN_LEFT + x]
-                # keep the blanket's own shading under the dye
-                lum = (0.299 * under[0] + 0.587 * under[1] + 0.114 * under[2]) / 255
-                factor = 0.75 + 0.25 * lum
-                sprite[PATTERN_TOP + y][PATTERN_LEFT + x] = shade(DYE, factor)
-    return scale(sprite, 8)
+    top, rows = foreshorten(bed_top(BED), DEPTH)
+    weave(top, rows, PATTERN, DYES[DYE])
+    bed = top + foot_end(BED)
+    canvas = blank_wh(32, 32)
+    stamp(canvas, bed, (32 - 16) // 2, (32 - len(bed)) // 2)
+    return scale(outline(canvas), SCALE)
 
 
 if __name__ == "__main__":
