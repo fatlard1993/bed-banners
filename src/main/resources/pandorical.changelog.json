@@ -3,6 +3,10 @@
     "Put a bed in the loom with a dye and it comes out with a pattern on the blanket, in every pattern the loom offers and as many layers as a banner takes."
   ],
   "versions": {
+    "1.0.8": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A mod menu icon: a lime bed seen from its foot, the vanilla creeper banner pattern in black woven over its blanket from the pillow down."
+    ],
     "1.0.7": [
       "A patterned bed's blanket goes to the players in range of it, as they come in range, rather than to everyone in the dimension each time its chunk loads.",
       "A patterned bed facing east or south shows its pattern to the players watching as it is placed, not only once they leave and come back."
