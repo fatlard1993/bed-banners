@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Weaver", "disguise": "minecraft:villager" },
     "name": "Bed Banners",
     "icon": "minecraft:red_bed",
     "about": [
