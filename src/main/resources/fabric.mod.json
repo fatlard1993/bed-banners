@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/bed-banners"
+    "sources": "https://github.com/fatlard1993/bed-banners",
+    "issues": "https://github.com/fatlard1993/bed-banners/issues"
   },
   "license": "MIT",
   "icon": "assets/bed-banners-justfatlard/icon.png",
