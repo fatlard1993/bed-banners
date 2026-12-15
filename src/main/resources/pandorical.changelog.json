@@ -10,9 +10,6 @@
     "1.0.10": [
       "The demo's guide is Weaver as a villager, where npcd is installed."
     ],
-    "1.0.8": [
-      "A mod menu icon: a lime bed seen from its foot, the vanilla creeper banner pattern in black woven over its blanket from the pillow down."
-    ],
     "1.0.7": [
       "A patterned bed's blanket goes to the players in range of it, as they come in range, rather than to everyone in the dimension each time its chunk loads.",
       "A patterned bed facing east or south shows its pattern to the players watching as it is placed, not only once they leave and come back."
