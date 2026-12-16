@@ -4,9 +4,6 @@
     "Put a bed in the loom with a dye and it comes out with a pattern on the blanket, in every pattern the loom offers and as many layers as a banner takes."
   ],
   "versions": {
-    "1.0.11": [
-      "Runs on Minecraft 26.4."
-    ],
     "1.0.10": [
       "Weaver, a villager, meets you in its demo."
     ],
