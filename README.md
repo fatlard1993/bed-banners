@@ -16,7 +16,7 @@ Mine a patterned bed and you get the patterned bed back, ready to place somewher
 
 ### Pandorical
 
-Bed Banners goes on the server with Pandorical, and players need Pandorical on their client to use it properly:
+Bed Banners goes on the server with [Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical), and players need Pandorical on their client to use it properly:
 
 - **With Pandorical**, the pattern is drawn on the blanket itself, in the bed's colour, from the pillow to the foot.
 - **Without it**, a player sees a banner of the bed's colour lying flat on the mattress instead, and cannot put a bed in the loom. The bed still sleeps, breaks and moves like any other.
