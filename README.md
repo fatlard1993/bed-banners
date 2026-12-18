@@ -4,6 +4,8 @@
 
 Beds go in the loom and come out with a pattern on the blanket.
 
+![Four dyed beds side by side on a plank floor, their blankets patterned from the loom: a white cross on red, a diamond on light blue, a creeper face on lime, and a yellow saltire on purple](screenshots/beds.jpg)
+
 ## Patterning a bed
 
 Put a dyed bed in the loom's banner slot, a dye beside it and a banner pattern if the design needs one, then take out the bed wearing that pattern. Every pattern the loom offers works, layered as deep as a banner can be. The pattern is drawn on the blanket itself, in the bed's colour, from the pillow to the foot.
