@@ -1,6 +1,6 @@
 # Bed Banners
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/bed-banners"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/bed-banners"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Beds go in the loom and come out with a pattern on the blanket.
 
